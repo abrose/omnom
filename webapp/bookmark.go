@@ -25,7 +25,6 @@ import (
 	"github.com/asciimoo/omnom/storage"
 	"github.com/asciimoo/omnom/validator"
 
-	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog/log"
@@ -319,17 +318,21 @@ func createSnapshot(urlString string, to int) (*browserSnapshotResponse, error) 
 	}
 	defer cancel()
 	res := &browserSnapshotResponse{}
-	err := chromedp.Run(ctx,
+	err := chromedp.Do(ctx,
 		chromedp.EmulateViewport(1200, 1000),
 		chromedp.Navigate(urlString),
-		chromedp.WaitVisible("body", chromedp.ByQuery),
-		chromedp.Evaluate(snapshotJS, nil, func(p *runtime.EvaluateParams) *runtime.EvaluateParams {
-			return p.WithAwaitPromise(true)
-		}),
-		chromedp.Evaluate(`webapp_snapshot.createOmnomSnapshot();`, res, func(p *runtime.EvaluateParams) *runtime.EvaluateParams {
-			return p.WithAwaitPromise(true)
-		}),
+		chromedp.WaitVisible(chromedp.CSS("body")),
+		chromedp.Evaluate[chromedp.Void](snapshotJS, chromedp.EvalAwaitPromise),
 	)
+	if err != nil {
+		return res, err
+	}
+	// A pointer type keeps the old behaviour for a JavaScript null:
+	// an empty response and no error.
+	r, err := chromedp.Run(ctx, chromedp.Evaluate[*browserSnapshotResponse](`webapp_snapshot.createOmnomSnapshot();`, chromedp.EvalAwaitPromise))
+	if r != nil {
+		res = r
+	}
 	return res, err
 }
 

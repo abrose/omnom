@@ -1,3 +1,7 @@
 .gitignore
 .github
 .git
+# Not part of the binary: the browser addon and the end-to-end tests
+ext
+tests
+Dockerfile
