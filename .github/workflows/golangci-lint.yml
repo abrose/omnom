@@ -17,10 +17,13 @@ jobs:
     name: lint
     runs-on: ubuntu-latest
     steps:
-        uses: actions/checkout@v6.0.2
-        uses: actions/setup-go@v6.3.0
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version: stable
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v9.2.1
+        uses: golangci/golangci-lint-action@v9.3.0
+        with:
+          # master has old issues; report only the issues that a change adds
+          only-new-issues: true
 

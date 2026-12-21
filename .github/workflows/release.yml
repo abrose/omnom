@@ -13,31 +13,31 @@ jobs:
     name: GoReleaser build
     runs-on: ubuntu-latest
     container:
-      image: goreleaser/goreleaser-cross:v1.25.5
+      image: goreleaser/goreleaser-cross:v1.27.3-7
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7.1.0
 
         # Mark the checkout as 'safe' despite being owned by `root`
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: git config --global --add safe.directory "$(pwd)"
 
       - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@master
+        uses: goreleaser/goreleaser-action@v7.3.0
         with:
-          version: latest
+          version: '~> v2'
           args: release --clean
           workdir: .
         env:
           GITHUB_TOKEN: ${{ secrets.GORELEASER_TOKEN }}
 
       - name: Upload assets
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: omnom
           path: dist/*
